@@ -13,7 +13,7 @@ export function read() {
       record.onerror = () => reject(record.error)
       record.onsuccess = () => {
         revision = record.result?.revision || 0
-        resolve(record.result?.data || {profiles:[{id:id(),name:'Já'}],marks:[],photos:[]})
+        resolve({results:[],overviews:[],visits:[],...(record.result?.data || {profiles:[{id:id(),name:'Já'}],marks:[],photos:[]})})
       }
     }
   })
@@ -55,10 +55,12 @@ const asURL = blob => new Promise((resolve,reject) => {
 export async function backup(data,password) {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
-  if(data.photos.reduce((n,p)=>n+p.blob.size,0)>75000000) throw new Error('Soubor překročí limit 100 MB.')
+  if([...data.photos,...(data.overviews||[])].reduce((n,p)=>n+p.blob.size,0)>75000000) throw new Error('Soubor překročí limit 100 MB.')
   const photos = []
   for (const p of data.photos) photos.push({...p,blob:await asURL(p.blob)})
-  const bytes = utf8.encode(JSON.stringify({profiles:data.profiles,marks:data.marks,photos,partial:data.partial===true,exportedAt:Date.now()}))
+  const overviews=[]
+  for(const p of data.overviews||[])overviews.push({...p,blob:await asURL(p.blob)})
+  const bytes = utf8.encode(JSON.stringify({profiles:data.profiles,marks:data.marks,photos,overviews,visits:data.visits||[],results:data.results||[],partial:data.partial===true,exportedAt:Date.now()}))
   if(bytes.length+51>100000000)throw new Error('Soubor překročí limit 100 MB.')
   const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv}, await key(password,salt), bytes)
   return new Blob([magic,salt,iv,cipher],{type:'application/octet-stream'})
@@ -89,13 +91,28 @@ export async function restore(file,password) {
     claim(m)
     m.profile=m.profile.toLowerCase()
     if(m.location!=null)check(str(m.location))
+    if(m.regionSide!=null)check(["front","back"].includes(m.regionSide))
     if(m.region)check(range(m.region.x)&&range(m.region.y))
     check(data.profiles.some(p=>p.id===m.profile) && [m.name,m.area,m.note].every(str))
     check(['front','back'].includes(m.side) && (!m.point || (range(m.point.x) && range(m.point.y))))
   }
-  for (const p of data.photos) {
+  data.overviews??=[]
+  data.visits??=[]
+  check(Array.isArray(data.overviews)&&Array.isArray(data.visits))
+  const day=d=>str(d)&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00Z'))&&new Date(d+'T12:00Z').toISOString().slice(0,10)===d
+  const allowed=['notSpecified','benign','monitor','dermoscopyFollowUp','biopsyRecommended','removed','pathologyBenign','pathologyAtypical','pathologyMalignant','inconclusive','other']
+  for(const v of data.visits){
+    claim(v)
+    v.mark=v.mark.toLowerCase()
+    check(data.marks.some(m=>m.id===v.mark)&&day(v.date)&&allowed.includes(v.conclusion)&&[v.note,v.specialty,v.dermoscopy,v.pathology].every(str))
+  }
+  for(const p of [...data.photos,...data.overviews]){
     claim(p)
-    p.mark=p.mark.toLowerCase()
+    const wide=data.overviews.includes(p)
+    if(wide){
+      p.profile=p.profile.toLowerCase()
+      check(data.profiles.some(v=>v.id===p.profile)&&['front','back'].includes(p.side)&&str(p.area)&&day(p.date))
+    }else p.mark=p.mark.toLowerCase()
     const point=v=>v&&range(v.x)&&range(v.y)
     if(p.ends)check(Array.isArray(p.ends)&&p.ends.length===2&&p.ends.every(point))
     if(p.scale){
@@ -107,7 +124,7 @@ export async function restore(file,password) {
     if(p.diameter!=null)check(Number.isFinite(p.diameter)&&p.diameter>0)
     if(p.scale)check(Number.isFinite(p.scale.ppm)&&p.scale.ppm>0&&['knownLength','automaticCard','ruler'].includes(p.scale.method))
     check(!isNaN(Date.parse(p.date+'T12:00Z')) && new Date(p.date+'T12:00Z').toISOString().slice(0,10)===p.date)
-    check(data.marks.some(m=>m.id===p.mark) && /^\d{4}-\d\d-\d\d$/.test(p.date) &&
+    check((wide||data.marks.some(m=>m.id===p.mark)) && /^\d{4}-\d\d-\d\d$/.test(p.date) &&
       Number.isFinite(p.created) && str(p.note) && str(p.blob) && p.blob.startsWith('data:image/jpeg;base64,'))
     if (p.measure) check(Number.isFinite(p.measure.mm) && p.measure.mm>0 &&
       Array.isArray(p.measure.points) && p.measure.points.length===4 &&
@@ -128,31 +145,41 @@ export async function restore(file,password) {
       }
     } finally { URL.revokeObjectURL(image.src) }
   }
+  data.results??=[]
+  check(Array.isArray(data.results))
+  for(const item of data.results){
+    claim(item)
+    check(Number.isFinite(item.created)&&data.marks.some(m=>m.id===item.mark)&&Array.isArray(item.values)&&item.values.length===3)
+    for(const row of item.values)check(day(row.day)&&Number.isFinite(row.area)&&row.area>0&&data.photos.some(p=>p.id===row.id&&p.mark===item.mark))
+  }
   if(data.exportedAt!=null)check(Number.isFinite(data.exportedAt)&&data.exportedAt>=0&&data.exportedAt<=253402300799999)
-  return {profiles:data.profiles,marks:data.marks,photos:data.photos,exportedAt:data.exportedAt,partial:data.partial===true}
+  return {profiles:data.profiles,marks:data.marks,photos:data.photos,results:data.results,overviews:data.overviews,visits:data.visits,exportedAt:data.exportedAt,partial:data.partial===true}
 }
 
 export async function combine(local, incoming, update=false) {
   const conflicts = () => { throw new Error('Konflikt ID nebo obsahu fotografie. Deník se nezměnil.') }
+  local={overviews:[],visits:[],results:[],...local}
+  incoming={overviews:[],visits:[],results:[],...incoming}
   const combined = {}
   const types=new Map()
-  for(const key of ['profiles','marks','photos']){
+  for(const key of ['profiles','marks','photos','overviews','visits','results']){
     for(const entry of [...local[key],...incoming[key]]){
       if(types.has(entry.id)&&types.get(entry.id)!==key)conflicts()
       types.set(entry.id,key)
     }
   }
-  for(const key of ['profiles','marks','photos']){
+  for(const key of ['profiles','marks','photos','overviews','visits','results']){
     const rows = new Map(local[key].map(v=>[v.id,v]))
     for(const entry of incoming[key]){
       const old=rows.get(entry.id)
       if(old){
         if(old.profile!==entry.profile || old.mark!==entry.mark) conflicts()
-        if(key==='photos'){
+        if(key==='photos'||key==='overviews'){
           if(old.blob.size!==entry.blob.size)conflicts()
           const a=new Uint8Array(await old.blob.arrayBuffer()), b=new Uint8Array(await entry.blob.arrayBuffer())
           if(a.some((x,i)=>x!==b[i]))conflicts()
         }
+        if(key==="visits"||key==="overviews")continue
         if(update!==true&&!(update instanceof Set&&update.has(entry.id)))continue
       }
       rows.set(entry.id,entry)

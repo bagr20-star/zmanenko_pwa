@@ -57,3 +57,42 @@ progress{width:100%;accent-color:var(--teal)}.mini img{max-height:160px}
 
 label.row{flex-direction:row;align-items:center}.change{border-bottom:1px solid var(--line);padding:10px 0}.change p{font-size:.92rem;margin:5px 0}
 #aligned .anchors canvas{width:48%;min-width:0;cursor:crosshair}#aligned .anchors summary{color:var(--teal);margin:8px 0}
+
+/* The four main views follow the iOS grouped layout. */
+:root{--ink:#17201f;--bg:#f2f2f7;--line:#e4e6e9;--dim:#61666c;--mint:#e4f2ee;line-height:1.35}
+header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:0}
+main{padding-top:5px;gap:16px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+h1{font-size:34px;font-weight:750;letter-spacing:-.03em}
+h2{font-size:21px;letter-spacing:-.02em}
+.pill{background:transparent;padding-inline:0;color:var(--teal);font-size:17px}
+header .bar:has(>span){flex-direction:row-reverse}
+.card,.agenda,.hero{background:var(--paper);box-shadow:none;border:0;border-radius:18px;padding:16px}
+.agenda{gap:10px;border:1px solid #d3e2df}.agenda .bar{margin:0}
+.hero{padding:24px;gap:20px}.hero h2{font-size:23px}
+.record{padding:12px}.record .thumb{width:50px;height:50px;border-radius:11px}
+.stack{gap:12px}.tabs{background:#e2e2e7;padding:2px;border-radius:10px}
+.tabs button,.tabs .on{min-height:32px;border-radius:8px;font-size:14px}
+button.primary{border-radius:14px;font-size:17px;font-weight:600}
+nav{border-radius:0;background:#fafafaf7;border:0;border-top:1px solid var(--line);box-shadow:none}
+nav button,nav .current{font-size:clamp(10px,2.8vw,13px);padding:4px 0;gap:3px;background:none;min-width:0}
+nav svg{width:24px;height:24px}nav .current svg{stroke-width:2.5}
+.preview img{height:clamp(150px,27dvh,220px)}
+.regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.regions .card{padding:10px;align-items:stretch;justify-content:start;text-align:left;gap:9px}
+.regions .card>div{background:#f4f5f6;height:126px;border-radius:14px}
+.regions img{width:100%;height:100%;object-fit:contain}
+.regions small{display:flex;align-items:center;gap:7px}.regions svg{width:15px;height:15px}
+.mirror{transform:scaleX(-1)}
+.region{position:relative;width:100%;height:350px;background:#f3f5f6;border-radius:18px;cursor:crosshair}
+.region img{width:100%;height:100%;padding:20px;object-fit:contain;pointer-events:none}
+#localMap{margin:10px 0}.warn{color:var(--red);font-weight:600}
+#report section,#printCopy section{margin:20px 0;border-top:1px solid #adb8ba;padding:14px 0}
+#report .row,#printCopy .row{margin:14px 0;break-inside:avoid}
+#report img,#printCopy img{width:36%;max-height:200px;object-fit:contain}
+#printCopy{display:none}
+@media print{
+ body>*:not(#printCopy){display:none!important}
+ body,html{color:black;background:white;overflow:visible!important;height:auto}
+ #printCopy{display:block;white-space:pre-line}
+ dialog::backdrop{background:none;backdrop-filter:none}
+}

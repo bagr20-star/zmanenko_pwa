@@ -176,7 +176,7 @@ function compareAreas(el,list){
   const cards=[...target.querySelector('.triplet').children]
   const update=(i,r)=>{
     results[i]=r
-    out.replaceChildren()
+    out.replaceChildren();out.snapshot=null
     const bad=results.findIndex(v=>v?.reason)
     button.disabled=results.some(v=>!v?.area)
     status.textContent=bad>=0?date(three[bad].date)+' · '+results[bad].reason:
@@ -184,10 +184,11 @@ function compareAreas(el,list){
     cards[i].querySelector('.area').textContent=r.area?fmt(r.area)+' mm²':'—'
   }
   button.onclick=()=>{
+    out.snapshot=three.map((p,i)=>({id:p.id,day:p.date,area:results[i].area}))
     out.innerHTML=[0,1].map(i=>{
       const delta=results[2].area-results[i].area
       return `<div class="bar"><span>Od ${date(three[i].date)}</span><b>${signed(delta)} mm² (${signed(100*delta/results[i].area,1)} %)</b></div>`
-    }).join('')+'<small>Rozdíly ovlivňují i osvětlení, vybrané hranice a poloha měřítka. Nejde o diagnózu.</small>'
+    }).join('')+'<small>Rozdíly ovlivňují i osvětlení, vybrané hranice a poloha měřítka. Nejde o diagnózu.</small><button type="button" class="primary wide" data-do="saveResult">Uložit výsledek</button>'
   }
   for(const [i,p] of three.entries())inspect(p,cards[i],r=>update(i,r)).catch(()=>update(i,{reason:'Snímek nelze zpracovat.'}))
 }

@@ -1,9 +1,9 @@
 // Change the version with each release. Keep another Pages project's caches untouched.
 const scope = self.registration.scope
 const prefix = 'znamenka::' + scope + '::'
-const cacheName = prefix + '0.21.0-4'
+const cacheName = prefix + '0.22.0-2'
 const files = ['./','index.html','app.js','store.js','analysis.js','vision.js','assets/card.pdf','style.css','manifest.webmanifest',
-  'assets/icon-180.png','assets/icon-192.png','assets/icon-512.png','assets/front.png','assets/back.png']
+  'assets/icon-180.png','assets/icon-192.png','assets/icon-512.png','assets/AbdomenBase.png','assets/ArmBase.png','assets/BackBase.png','assets/ChestBase.png','assets/FootBase.png','assets/HandBase.png','assets/HeadNeckBase.png','assets/LegBase.png','assets/front.png','assets/back.png']
 const urls = files.map(path => new URL(path, scope).href)
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)

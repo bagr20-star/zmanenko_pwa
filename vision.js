@@ -201,7 +201,7 @@ export function register(photos,images){
   return {frame,calibrated,ok,uncertain,...best}
 }
 
-export function alignmentUI(root,photos,images){
+export function alignmentUI(root,photos,images,difference=false){
   root.innerHTML=`<p role="status">Zarovnávám záběry…</p>`
   Promise.all(images.map(img=>img.decode())).then(()=>{
     if(!root.isConnected)return
@@ -217,6 +217,10 @@ export function alignmentUI(root,photos,images){
     ${[['Krytí novější fotky',0,100,50],['Vodorovně',-40,40,r.ok?r.x:0],['Svisle',-40,40,r.ok?r.y:0],['Natočení',-180,180,r.ok?r.angle:0]].map(([label,min,max,v])=>`<label>${label}<input type="range" min="${min}" max="${max}" step="0.25" value="${v}"></label>`).join('')}
     <button type="button" class="soft wide resetMatch">Obnovit návrh</button>`
     const inputs=[...root.querySelectorAll('input')],ctx=root.querySelector('.result').getContext('2d')
+    if(difference){
+      inputs[0].parentElement.hidden=true
+      root.querySelector('p').textContent='Rozdíl jasu a barev po zarovnání. Světlá místa může způsobit i osvětlení nebo nepřesné překrytí. '+root.querySelector('p').textContent
+    }
     const anchors=inputsForMatch.map(p=>({...p}))
     root.querySelectorAll('.anchors canvas').forEach((el,i)=>{
       const a=r.frame[i],ctx=el.getContext('2d')
@@ -234,13 +238,14 @@ export function alignmentUI(root,photos,images){
         draw(x,y)
       }
     })
-    root.querySelector('.anchors button').onclick=()=>alignmentUI(root,anchors,images)
+    root.querySelector('.anchors button').onclick=()=>alignmentUI(root,anchors,images,difference)
     function paint(){
       const [opacity,x,y,angle]=inputs.map(i=>Number(i.value))
       ctx.fillStyle='#132620';ctx.fillRect(0,0,720,720)
       r.frame.forEach((f,i)=>{
         ctx.save();ctx.translate(360,360)
         if(!i){ctx.translate(x*7.2,y*7.2);ctx.rotate(angle*Math.PI/180)}
+        else if(difference)ctx.globalCompositeOperation='difference'
         else ctx.globalAlpha=opacity/100
         ctx.scale(720/f.size,720/f.size)
         ctx.drawImage(f.img,-f.x,-f.y);ctx.restore()

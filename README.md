@@ -1,4 +1,12 @@
-# Znaménka · PWA 0.21.0
+# Znaménka · PWA 0.22.0
+
+## Společné ovládání 0.22.0
+
+- Dole najdete Domů, Přehled těla, Znaménka a Nastavení. Přehled těla nabízí 11 oblastí a celou postavu. Bod v oblasti a bod na postavě se ukládají samostatně.
+- Nad snímkem se přepíná Přehled, Historie a Analýza. Pro porovnání dvou snímků zvolte Vedle sebe, Překrytí nebo Rozdíl. Úpravy provedete tužkou.
+- PWA podporuje přehledové fotografie, příznaky a záznamy vyšetření. V náhledu zprávy použijte tisk a možnost uložení PDF podle zařízení.
+- Šifrovaný soubor `.znam` obsahuje i citlivé údaje vyšetření a přehledové fotografie. Pro přenos těchto údajů použijte na obou stranách alespoň 0.22.0. Sloučení přidává nové položky. U již uložených vyšetření a přehledových fotek ponechá místní záznam včetně poznámky.
+- Webová záloha zachová uložená webová porovnání. Výsledky analýz mezi platformami nepřecházejí. Algoritmy se liší. Web používá pro připomínky kalendář a nemá vlastní biometrický zámek. Rozhraní webu je české.
 
 ## Kalibrace a zarovnání v PWA
 
@@ -11,11 +19,11 @@
 
 Kontrolní výpočty probíhají místně. Samotná detekce kartičky nezaručuje přesné fyzické měření. Výsledky nejsou klinicky ověřené.
 
-## Přenos dat v 0.21.0
+## Přenos dat v 0.22.0
 
 V Nastavení vyberte export všech profilů nebo jednoho profilu. Před sloučením zkontrolujte počty nových položek, datum souboru a cílový profil. U starších souborů nemusí být datum dostupné. Varování o stáří porovnává datum archivu s posledním známým archivem v tomto zařízení. Neurčuje, která jednotlivá úprava je novější.
 
-Rozbalte rozdílné záznamy. Nové položky se přidají vždy. U shodných ID se ve výchozím stavu zachovají místní hodnoty. Zaškrtnutím přebíráte společné údaje vybraného záznamu jako celek, například poznámku, datum a měření jedné fotografie. Neshoda obsahu JPEG u stejného ID sloučení zastaví. Při sloučení se nic nemaže. Pro export jednoho profilu vyberte na webu sloučení, úplná obnova takového souboru je v PWA 0.21.0 blokovaná. Ve starších verzích tato ochrana chybí.
+Rozbalte rozdílné záznamy. Nové položky se přidají vždy. U shodných ID se ve výchozím stavu zachovají místní hodnoty. Zaškrtnutím přebíráte společné údaje vybraného záznamu jako celek, například poznámku, datum a měření jedné fotografie. Neshoda obsahu JPEG u stejného ID sloučení zastaví. Při sloučení se nic nemaže. Pro export jednoho profilu vyberte na webu sloučení, úplná obnova takového souboru je v PWA 0.22.0 blokovaná. Ve starších verzích tato ochrana chybí.
 
 Formát zůstává šifrovaný a čte soubory 0.20.0. Plány ani stav rozpracované kontroly se nepřenášejí. Před aktualizací proveďte samostatnou zálohu a ponechte původní adresu PWA včetně cesty.
 
@@ -63,7 +71,7 @@ Samostatný český fotografický deník pro mobilní prohlížeč. Všechny sou
 2. V cílové aplikaci vyberte **Import** na téže obrazovce iOS nebo **Sloučit se souborem .znam** v Nastavení webu. Zadejte heslo, vyberte soubor a zkontrolujte profily a počty. Potvrďte **Sloučit deníky**. Na webu je úplná obnova samostatná a přepíše celý deník.
 3. Zkontrolujte aktivní profil. Stejnojmenné profily s odlišným ID zůstanou oddělené. Rozdíly řešte podle pokynů výše.
 
-Soubor zahrnuje vybrané profily podle jména a ID, znaménka, poznámky, příznaky, detailní fotografie s datem, měřítkem a měřením. Souřadnice na celé postavě a na detailu části těla jsou oddělené. Formát čte i zálohy PWA 0.18.0. Přehledové fotografie těla, klinické nálezy, údaje jako datum narození, nastavení a historie analýz zůstávají v původní aplikaci. Pro úplnou zálohu iOS tento export nestačí.
+Soubor zahrnuje vybrané profily podle jména a ID, znaménka, poznámky, příznaky, detailní fotografie s datem, měřítkem a měřením. Souřadnice na celé postavě a na detailu části těla jsou oddělené. Formát čte i zálohy PWA 0.18.0. Přenášejí se také přehledové fotografie těla a záznamy vyšetření. Datum narození, nastavení a výsledky analýz se mezi platformami nepřenášejí. Pro úplnou zálohu iOS tento export nestačí.
 
 ## Analýza v detailu znaménka
 
